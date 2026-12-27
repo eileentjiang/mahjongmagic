@@ -83,7 +83,7 @@ export function Score() {
         {malay && (
           <div style={{ display: 'flex', flexDirection: 'column' }}>
             <button type="button" className="link-btn" aria-expanded={showExtras} onClick={() => setShowExtras(!showExtras)} style={{ minHeight: 44, fontSize: 15, fontWeight: 600, justifyContent: 'flex-start' }}>
-              {showExtras ? '− ' : '+ '}Add a pattern a photo can’t show{(draft.extras ?? []).length ? ` (${(draft.extras ?? []).length})` : ''}
+              {showExtras ? '− ' : '+ '}Other Winning Actions{(draft.extras ?? []).length ? ` (${(draft.extras ?? []).length})` : ''}
             </button>
             {showExtras && EXTRAS.map(([k, label]) => (
               <label key={k} className="list-row" style={{ gap: 12, cursor: 'pointer' }}>

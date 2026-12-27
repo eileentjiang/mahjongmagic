@@ -41,9 +41,9 @@ The third starting point on Rules & payout. It follows one family's printed rule
 | Won on the tile drawn after a kong, then a second kong | Full |
 | 4 jokers in the first 13 or 14 tiles (no win needed), or collected in a game and won | Full |
 
-The three "how it was won" lines are checked off on the score screen, under "Add a pattern a photo can't show".
+The three "how it was won" lines are checked off on the score screen, under "Other Winning Actions".
 
-The photo reader's instructions are unchanged. Jokers and animals are added or fixed by hand on the hand-entry screen: a joker from Honors plays in a set, a joker from Flowers is set aside as a flower. The family's set may hold other unnumbered flower types; any added later would count like the animals.
+The photo reader knows the animals (listed with the flowers) and the 飛 joker (listed with the tiles, so it plays in a set). A joker set aside as a flower is moved on the hand-entry screen: a joker from Honors plays in a set, a joker from Flowers is set aside as a flower. The family's set may hold other unnumbered flower types; any added later would count like the animals.
 
 ## Table rules (not scored)
 - A joker used to pung can be reused once you draw the real third tile. A joker used in a run can't.
