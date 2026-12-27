@@ -9,6 +9,13 @@ import { Header, PlayerChips, PLAYER_COLORS, Switch } from '../components/ui';
 import { Tile } from '../components/Tile';
 import { Draft, useNav, useStore } from '../state/store';
 
+// Malaysian Style patterns a photo can't show, checked off by hand.
+const EXTRAS: [string, string][] = [
+  ['robbedKong', 'Won on a tile another player was adding to a pung'],
+  ['lastTile', 'Won with the very last tile'],
+  ['kongOnKong', 'Won after two kongs in a row'],
+];
+
 export function Score() {
   const store = useStore();
   const nav = useNav();
@@ -16,6 +23,7 @@ export function Score() {
   const draft = store.draft!;
   const [open, setOpen] = useState<number>(-1);
   const [override, setOverride] = useState(false);
+  const [showExtras, setShowExtras] = useState(false);
   const set = (d: Partial<Draft>) => store.update((x) => ({ ...x, draft: { ...x.draft!, ...d } }));
 
   const winner = draft.winner;
@@ -72,15 +80,19 @@ export function Score() {
           </span>
           <Switch on={draft.concealed} label="Concealed hand" onChange={(v) => set({ concealed: v, removed: [] })} />
         </div>
-        {malay && ([['robbedKong', 'Won on a tile added to a pung', 'Another player was turning a pung into a set of 4'], ['lastTile', 'Won with the very last tile', 'The last tile drawn from the wall'], ['kongOnKong', 'Won after two kongs in a row', 'Won on the tile drawn after the second kong']] as const).map(([k, label, sub]) => (
-          <div key={k} className="list-row">
-            <span style={{ display: 'flex', flexDirection: 'column', gap: 2, flexGrow: 1 }}>
-              <span style={{ fontSize: 15, fontWeight: 600 }}>{label}</span>
-              <span className="muted" style={{ fontSize: 13 }}>{sub}</span>
-            </span>
-            <Switch on={(draft.extras ?? []).includes(k)} label={label} onChange={(v) => toggleExtra(k, v)} />
+        {malay && (
+          <div style={{ display: 'flex', flexDirection: 'column' }}>
+            <button type="button" className="link-btn" aria-expanded={showExtras} onClick={() => setShowExtras(!showExtras)} style={{ minHeight: 44, fontSize: 15, fontWeight: 600, justifyContent: 'flex-start' }}>
+              {showExtras ? '− ' : '+ '}Add a pattern a photo can’t show{(draft.extras ?? []).length ? ` (${(draft.extras ?? []).length})` : ''}
+            </button>
+            {showExtras && EXTRAS.map(([k, label]) => (
+              <label key={k} className="list-row" style={{ gap: 12, cursor: 'pointer' }}>
+                <input type="checkbox" checked={(draft.extras ?? []).includes(k)} onChange={(e) => toggleExtra(k, e.target.checked)} style={{ width: 22, height: 22, accentColor: 'var(--walnut)' }} />
+                <span style={{ flexGrow: 1, fontSize: 15 }}>{label}</span>
+              </label>
+            ))}
           </div>
-        ))}
+        )}
 
         <section style={{ display: 'flex', flexDirection: 'column', gap: 10 }}>
           <div className="row" style={{ justifyContent: 'space-between', alignItems: 'baseline' }}>

@@ -154,7 +154,8 @@ function otherFans(flowers: TileId[], ctx: ScoreInput, rules: RuleSet): FanHit[]
     else if (flowerNumber(f) === seat) hits.push(fan('ownFlower', 'Your own flower', 1, `A flower that matches your seat number (${seat}).`));
   }
   if (rules.fullFlowerSetBonus > 0) {
-    for (const [prefix, label] of [['f', 'flowers'], ['x', 'seasons']] as const) {
+    // A complete set is all four flowers, all four seasons, or all four animals.
+    for (const [prefix, label] of [['f', 'flowers'], ['x', 'seasons'], ['a', 'animals']] as const) {
       if ([1, 2, 3, 4].every((n) => flowers.includes(prefix + n)))
         hits.push(fan('fullSet', `A complete set of ${label}`, rules.fullFlowerSetBonus, `All four ${label}.`));
     }

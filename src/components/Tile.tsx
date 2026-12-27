@@ -1,4 +1,5 @@
 import { CSSProperties } from 'react';
+import { ANIMAL_ART } from './animalArt';
 import { FLOWER_ZH, isAnimal, isDragon, isFlower, isJoker, isSuited, isWind, rank, suitOf, TileId, tileName, WIND_ZH, Wind } from '../engine/tiles';
 
 const G = '#3F6E5A', R = '#B4472E', K = '#2A2E3A';
@@ -70,15 +71,7 @@ function Face({ t }: { t: TileId }) {
   }
   // Malaysian extras: the 飛 joker, and the animals (flowers with no number).
   if (isJoker(t)) return <span className="zh" style={{ position: 'relative', fontSize: 32, lineHeight: 1, color: R }}>飛</span>;
-  if (isAnimal(t)) {
-    const col = ({ a1: K, a2: '#7A5A3A', a3: R, a4: G } as Record<string, string>)[t];
-    return (
-      <span style={{ position: 'relative', display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 4 }}>
-        <span className="zh" style={{ fontSize: 26, lineHeight: 1, color: col }}>{FLOWER_ZH[t]}</span>
-        <span style={{ fontSize: 9, fontWeight: 700, letterSpacing: 0.3, color: col, textTransform: 'uppercase' }}>{({ a1: 'Cat', a2: 'Mouse', a3: 'Rooster', a4: 'Centi' } as Record<string, string>)[t]}</span>
-      </span>
-    );
-  }
+  if (isAnimal(t)) return <span aria-hidden="true" style={{ position: 'relative', display: 'block', width: 42, height: 56 }} dangerouslySetInnerHTML={{ __html: ANIMAL_ART[t].replace('width="48" height="64"', 'width="42" height="56"') }} />;
   if (isFlower(t)) {
     const col = t[0] === 'f' ? R : G;
     return (

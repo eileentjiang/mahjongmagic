@@ -46,6 +46,12 @@ describe('Malaysian Style', () => {
     expect(r.points).toBe(1 + 2 + 1);
   });
 
+  it('a complete set can be flowers, seasons or animals', () => {
+    const r = hand('m1 m2 m3 p4 p4 p4 s7 s8 s9 m4 m5 m6 p9 p9', 'a1 a2 a3 a4');
+    expect(names(r)).toContain('A complete set of animals');
+    expect(r.points).toBe(4 + 3 + 1); // 4 unnumbered flowers + the set + house point
+  });
+
   it('a joker in a set fills it; a joker among the flowers is +1 fan', () => {
     const inSet = hand('m1 jk m3 p4 p5 p6 s7 s8 s9 m4 m5 m6 p9 p9', 'f2');
     expect(inSet.valid).toBe(true);

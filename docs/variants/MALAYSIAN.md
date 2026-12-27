@@ -34,18 +34,19 @@ The third starting point on Rules & payout. It follows one family's printed rule
 | Your own numbered flower, each | 1 |
 | Animal (unnumbered flower), each | 1 |
 | Joker set aside as a flower, each | 1 |
-| A complete set of flowers (all 4 flowers, or all 4 seasons) | 3 |
+| A complete set: all 4 flowers, all 4 seasons, or all 4 animals | 3 |
 | Drew your own winning tile (flower end or regular end) | 1 |
 | Won on a tile another player was adding to a pung | 1 |
 | Won with the very last tile | Full |
 | Won on the tile drawn after a kong, then a second kong | Full |
 | 4 jokers in the first 13 or 14 tiles (no win needed), or collected in a game and won | Full |
 
-The last three "how it was won" lines are switches on the score screen; a photo can't show them.
+The three "how it was won" lines are checked off on the score screen, under "Add a pattern a photo can't show".
+
+The photo reader's instructions are unchanged. Jokers and animals are added or fixed by hand on the hand-entry screen: a joker from Honors plays in a set, a joker from Flowers is set aside as a flower. The family's set may hold other unnumbered flower types; any added later would count like the animals.
 
 ## Table rules (not scored)
 - A joker used to pung can be reused once you draw the real third tile. A joker used in a run can't.
 
 ## Open questions
-- Whether all 4 animals together count as "a complete set of flowers". Not counted for now.
 - All one suit and straight with no flower: scored 8 + 1 = 9, not 6 + 4 = 10.
