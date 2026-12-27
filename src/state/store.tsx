@@ -23,6 +23,8 @@ export interface Draft {
   /** Tiles the photo reader wasn't sure about, by index, with its other guesses. */
   unsure?: { index: number; alternatives: TileId[] }[];
   /** What the photo reader said, kept so corrections can be measured. */
+  /** Malaysian Style: how the hand was won (robbedKong, lastTile, kongOnKong). */
+  extras?: string[];
   photo?: { model: string; read: { tile: TileId; sure: boolean }[]; flowers: TileId[] };
 }
 

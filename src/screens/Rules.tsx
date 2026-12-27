@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { HOUSE_DEFAULT, isHouseDefault, isPureMcr, money, PURE_MCR, RULE_TOGGLES, RuleSet } from '../engine/rules';
+import { HOUSE_DEFAULT, isHouseDefault, isMalaysian, isPureMcr, MALAYSIAN, money, PURE_MCR, RULE_TOGGLES, RuleSet } from '../engine/rules';
 import { Header, Icon, Switch } from '../components/ui';
 import { CustomRuleSheet } from './CustomRuleSheet';
 import { useNav, useStore } from '../state/store';
@@ -7,6 +7,7 @@ import { useNav, useStore } from '../state/store';
 const PRESETS = [
   { key: 'house', name: 'Our house rules', desc: 'Win with any points. The player who discards the winning tile pays double; a self-draw doubles everyone’s payment…', base: HOUSE_DEFAULT, is: isHouseDefault, tag: 'Default' },
   { key: 'mcr', name: 'Official rules (MCR)', desc: 'Tournament scoring: at least 8 points to win, and every win carries an 8-point base.', base: PURE_MCR, is: isPureMcr, tag: '' },
+  { key: 'malay', name: 'Malaysian Style', desc: 'Fan scoring, and every win adds 1 house point. 10 fans or a limit hand pays Full (20 points). Adds animal flowers and 飛 jokers.', base: MALAYSIAN, is: isMalaysian, tag: '' },
 ];
 
 /** Rules & payout. `session` = opened mid-session from the menu. */
@@ -66,7 +67,7 @@ export function Rules({ session = false }: { session?: boolean }) {
         <button type="button" className="row" onClick={() => nav.openSheet('rulesFine')} style={{ gap: 12, minHeight: 68, padding: '12px 16px', border: '1px solid var(--line)', background: 'transparent', textAlign: 'left' }}>
           <span style={{ flexGrow: 1, display: 'flex', flexDirection: 'column', gap: 4 }}>
             <span style={{ fontSize: 16, fontWeight: 700 }}>Fine-tune house rules</span>
-            <span className="muted" style={{ fontSize: 13 }}>Optional · {RULE_TOGGLES.length} switches and your own custom rules{(rules.customRules?.length ?? 0) > 0 ? ` (${rules.customRules!.length} added)` : ''}</span>
+            <span className="muted" style={{ fontSize: 13 }}>Optional · {isMalaysian(rules) ? 3 : RULE_TOGGLES.length} switches and your own custom rules{(rules.customRules?.length ?? 0) > 0 ? ` (${rules.customRules!.length} added)` : ''}</span>
           </span>
           <Icon.chevron />
         </button>
@@ -92,7 +93,8 @@ function FineTune({ rules, setRules }: { rules: RuleSet; setRules: (r: RuleSet) 
       <div className="body" style={{ gap: 14 }}>
         <p style={{ margin: 0, fontSize: 15, lineHeight: 1.45 }}>Switch rules on or off, or add your own. Rules that are on are applied to every win automatically.</p>
         <section aria-label="House rules" style={{ display: 'flex', flexDirection: 'column' }}>
-          {RULE_TOGGLES.map((t) => (
+          {/* Malaysian Style scores from its own sheet; only the payment and deal toggles apply. */}
+          {RULE_TOGGLES.filter((t) => !isMalaysian(rules) || ['disc', 'self', 'dealer'].includes(t.key)).map((t) => (
             <div key={t.key} className="list-row" style={{ minHeight: 62, padding: '6px 0' }}>
               <span style={{ display: 'flex', flexDirection: 'column', gap: 2, flexGrow: 1 }}>
                 <span style={{ fontSize: 15, fontWeight: 600 }}>{t.name}</span>

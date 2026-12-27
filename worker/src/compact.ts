@@ -1,7 +1,8 @@
 // The compact photo answer: "m4 m4 p3 p4 p5?p3/p6 s1". A ? marks an unsure tile; readings after it (split by /) are alternatives.
 const SUITED = ['m', 'p', 's'].flatMap((s) => [1, 2, 3, 4, 5, 6, 7, 8, 9].map((n) => s + n));
-const TILES = new Set([...SUITED, 'we', 'ws', 'ww', 'wn', 'dr', 'dg', 'dw']);
-const FLOWERS = new Set(['f1', 'f2', 'f3', 'f4', 'x1', 'x2', 'x3', 'x4']);
+const TILES = new Set([...SUITED, 'we', 'ws', 'ww', 'wn', 'dr', 'dg', 'dw', 'jk']);
+// Animals (a1-a4) and jokers set aside (jk) come from Malaysian sets.
+const FLOWERS = new Set(['f1', 'f2', 'f3', 'f4', 'x1', 'x2', 'x3', 'x4', 'a1', 'a2', 'a3', 'a4', 'jk']);
 
 export interface CompactAnswer {
   quality: 'ok' | 'blurry' | 'dark' | 'partial' | 'no_tiles';

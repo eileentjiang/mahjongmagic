@@ -1,5 +1,6 @@
 import { CSSProperties } from 'react';
-import { FLOWER_ZH, isDragon, isFlower, isSuited, isWind, rank, suitOf, TileId, tileName, WIND_ZH, Wind } from '../engine/tiles';
+import { ANIMAL_ART } from './animalArt';
+import { FLOWER_ZH, isAnimal, isDragon, isFlower, isJoker, isSuited, isWind, rank, suitOf, TileId, tileName, WIND_ZH, Wind } from '../engine/tiles';
 
 const G = '#3F6E5A', R = '#B4472E', K = '#2A2E3A';
 const DOT: Record<number, [number, number, string][]> = {
@@ -68,6 +69,9 @@ function Face({ t }: { t: TileId }) {
     );
     return <span className="zh" style={{ position: 'relative', fontSize: 32, lineHeight: 1, color: t === 'dr' ? R : G }}>{t === 'dr' ? '中' : '發'}</span>;
   }
+  // Malaysian extras: the 飛 joker, and the animals (flowers with no number).
+  if (isJoker(t)) return <span className="zh" style={{ position: 'relative', fontSize: 32, lineHeight: 1, color: R }}>飛</span>;
+  if (isAnimal(t)) return <span aria-hidden="true" style={{ position: 'relative', display: 'block', width: 54, height: 72 }} dangerouslySetInnerHTML={{ __html: ANIMAL_ART[t].replace('width="48" height="64"', 'width="54" height="72"') }} />;
   if (isFlower(t)) {
     const col = t[0] === 'f' ? R : G;
     return (

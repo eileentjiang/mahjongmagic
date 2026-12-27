@@ -2,7 +2,7 @@ import type { CustomRule } from './customRule';
 
 /** A rule set is plain data: every house rule is a setting the engine reads. */
 export interface RuleSet {
-  base: 'house' | 'mcr';
+  base: 'house' | 'mcr' | 'malay';
   /** Cents per point. */
   scaleCents: number;
   /** Minimum points to win. */
@@ -73,6 +73,32 @@ export const PURE_MCR: RuleSet = {
   pointCap: 0,
 };
 
+/** Malaysian Style, from a family's rule sheet: fans from the sheet, +1 house point for every win,
+ * and Full (10 or more fans, or a limit hand) pays 20 points. Discarder pays double; self-draw, all pay double. */
+export const MALAYSIAN: RuleSet = {
+  base: 'malay',
+  scaleCents: 10,
+  minPoints: 0,
+  flowersCountToMinimum: true,
+  plus8: false,
+  discarderPaysDouble: true,
+  selfDrawMultiplier: 2,
+  dealerKeepsDealOnWin: true,
+  dealerKeepsDealOnDraw: false,
+  ownSeatFlowersOnly: true,
+  fullFlowerSetBonus: 3,
+  kongsPaidOnSpot: false,
+  meldedKongPoints: 2,
+  concealedKongPoints: 4,
+  noSelfDrawnFan: false,
+  chickenNeedsNoFlowers: false,
+  pointCap: 20,
+};
+/** Malaysian Style: Full pays this many points, house point included ($2.00 at $0.10 a point). */
+export const MALAY_FULL_POINTS = 20;
+/** Malaysian Style: this many fans or more pays Full. */
+export const MALAY_FULL_FANS = 10;
+
 /** The toggles shown on the Rules screen, each mapped to settings. */
 export interface RuleToggle {
   key: string;
@@ -108,6 +134,7 @@ export const isHouseDefault = (r: RuleSet) =>
   (Object.keys(HOUSE_DEFAULT) as (keyof RuleSet)[]).every((k) => k === 'scaleCents' || r[k] === HOUSE_DEFAULT[k]);
 export const isPureMcr = (r: RuleSet) =>
   (Object.keys(PURE_MCR) as (keyof RuleSet)[]).every((k) => k === 'scaleCents' || r[k] === PURE_MCR[k]);
+export const isMalaysian = (r: RuleSet) => r.base === 'malay';
 
 export const money = (cents: number, sign = false) => {
   const s = '$' + (Math.abs(cents) / 100).toFixed(2);
@@ -116,6 +143,7 @@ export const money = (cents: number, sign = false) => {
 };
 
 export function rulesSummary(r: RuleSet): string {
+  if (isMalaysian(r)) return `Malaysian Style · ${money(r.scaleCents)}/pt`;
   const preset = isHouseDefault(r) ? 'House default' : isPureMcr(r) ? 'Pure MCR' : 'Custom rules';
   return `Hong Kong style · ${preset} · ${money(r.scaleCents)}/pt`;
 }
