@@ -75,7 +75,8 @@ export function HandEntry() {
             </div>
           )}
           {kongHint && <p style={{ margin: 0, fontSize: 14, fontWeight: 600, lineHeight: 1.4 }}>{kongHint}</p>}
-          <p className="muted" style={{ margin: 0, fontSize: 13, lineHeight: 1.4 }}>Add the winning tile last. Tap a tile above to remove it. A hand is 14 tiles; each kong adds one more (add all four tiles), plus any flowers.{malay ? ' Jokers: tap 飛 “In a set” on any tab when it stands in for a tile (like 2 2 + joker), or 飛 “As flower” on Flowers when it’s set aside.' : ''}</p>
+          <p className="muted" style={{ margin: 0, fontSize: 13, lineHeight: 1.4 }}>Add the winning tile last. Tap a tile above to remove it. A hand is 14 tiles; each kong adds one more (add all four tiles), plus any flowers.</p>
+          {malay && <p className="muted" style={{ margin: 0, fontSize: 13, lineHeight: 1.4 }}>Jokers: 飛 on a suit tab plays in a set; on Flowers, it’s set aside as a flower.</p>}
         </section>
 
         <section style={{ display: 'flex', flexDirection: 'column', gap: 10 }}>
@@ -85,10 +86,8 @@ export function HandEntry() {
           </div>
           <div style={{ display: 'grid', gridTemplateColumns: 'repeat(5, minmax(0, 1fr))', rowGap: 12, justifyItems: 'center', paddingBottom: 4 }}>
             {TABS[tab][1].map((t) => t === FLOWER_JOKER
-              ? <span key={t} style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 2 }}><Tile t={JOKER} size={0.85} onClick={() => add(t)} label="Add a joker set aside as a flower" /><span style={{ fontSize: 11, fontWeight: 600 }}>As flower</span></span>
-              : isJoker(t)
-                ? <span key={t} style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 2 }}><Tile t={t} size={0.85} onClick={() => add(t)} label="Add a joker that stands in a set" /><span style={{ fontSize: 11, fontWeight: 600 }}>In a set</span></span>
-                : <Tile key={t} t={t} size={0.85} onClick={() => add(t)} label={`Add ${tileName(t)}`} />)}
+              ? <Tile key={t} t={JOKER} size={0.85} onClick={() => add(t)} label="Add a joker set aside as a flower" />
+              : <Tile key={t} t={t} size={0.85} onClick={() => add(t)} label={isJoker(t) ? 'Add a joker that stands in a set' : `Add ${tileName(t)}`} />)}
           </div>
         </section>
       </div>
