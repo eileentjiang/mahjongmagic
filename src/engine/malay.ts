@@ -212,8 +212,11 @@ export function scoreMalaysian(input: ScoreInput, rules: RuleSet): ScoreResult {
     id: 'custom:' + r.id, name: r.name, points: r.points, house: true, discarderOnly: r.payer === 'discarder' || undefined,
     why: `Your rule: “${r.text}”`,
   }));
+  // A Full pattern maxes the hand out: it pays Full on its own, with nothing listed on top.
+  const fulls = best.filter((f) => f.full);
+  if (fulls.length) return { valid: true, fans: fulls, points: MALAY_FULL_POINTS, belowMinimum: false, capped: true };
   let fans = [...best, ...houseHits];
-  if (fanSum(fans) > 0 || fans.some((f) => f.full)) fans.push({ id: 'house', name: 'House point', points: 1, why: 'Every win adds 1 house point.' });
+  if (fanSum(fans) > 0) fans.push({ id: 'house', name: 'House point', points: 1, why: 'Every win adds 1 house point.' });
   else fans = [{ id: 'chicken', name: 'Chicken hand', points: 0, why: 'No fans, so nothing is paid.' }];
   const points = malayPoints(fans);
   return { valid: true, fans, points, belowMinimum: false, capped: points === MALAY_FULL_POINTS };

@@ -94,6 +94,15 @@ describe('Malaysian Style', () => {
     expect(totalPoints(r.fans.filter((f) => f.name !== 'Dragon pung'), MALAYSIAN)).toBe(r.points - 1);
   });
 
+  it('a Full pattern stands alone: no other fans listed on top', () => {
+    // All pungs + one suit + no flower would also score, but the last tile is Full by itself.
+    const r = hand('m1 m1 m1 m2 m2 m2 m5 m5 m5 m7 m7 m7 m9 m9', '', { extras: ['lastTile'] });
+    expect(names(r)).toEqual(['Won with the very last tile']);
+    expect(r.points).toBe(20);
+    const dragons = hand('dr dr dr dg dg dg dw dw dw m1 m2 m3 m9 m9', 'f2');
+    expect(names(dragons)).toEqual(['Big 3 dragons']);
+  });
+
   it('win context: robbing a kong 1, last tile Full', () => {
     const rob = hand('m1 m2 m3 p4 p5 p6 s7 s8 s9 m4 m5 m6 p9 p9', 'f2', { extras: ['robbedKong'] });
     expect(rob.points).toBe(3);

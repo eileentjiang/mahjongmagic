@@ -9,7 +9,8 @@ The third starting point on Rules & payout. It follows one family's printed rule
 
 ## Points and payment
 - Points = fans + **1 house point** for every win. At $0.10 a point, 1 fan pays $0.20 and 9 fans pay $1.00.
-- **Full** = 20 points ($2.00 at $0.10). Any total of 10 fans or more pays Full, and so does every limit pattern below.
+- **Full** = 20 points ($2.00 at $0.10). Any total of 10 fans or more pays Full, and so does every limit pattern below. A limit pattern stands alone: no other fans are listed on top of it.
+- Kongs paid on the spot can be switched on in Fine-tune (off by default).
 - On a discard the discarder pays double and the other two pay single. On a self-draw all three pay double.
 - A true chicken hand (no fans) pays nothing. With 4 jokers it pays Full.
 - The payout scale on Rules & payout still applies.
