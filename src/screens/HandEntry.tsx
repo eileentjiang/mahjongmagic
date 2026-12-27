@@ -76,7 +76,7 @@ export function HandEntry() {
           )}
           {kongHint && <p style={{ margin: 0, fontSize: 14, fontWeight: 600, lineHeight: 1.4 }}>{kongHint}</p>}
           <p className="muted" style={{ margin: 0, fontSize: 13, lineHeight: 1.4 }}>Add the winning tile last. Tap a tile above to remove it. A hand is 14 tiles; each kong adds one more (add all four tiles), plus any flowers.</p>
-          {malay && <p className="muted" style={{ margin: 0, fontSize: 13, lineHeight: 1.4 }}>Jokers: 飛 on a suit tab plays in a set; on Flowers, it’s set aside as a flower.</p>}
+          {malay && <p className="muted" style={{ margin: 0, fontSize: 13, lineHeight: 1.4 }}>Jokers: 飛 on a suit tab plays in a set. On Flowers, it’s set aside as a flower.</p>}
         </section>
 
         <section style={{ display: 'flex', flexDirection: 'column', gap: 10 }}>
