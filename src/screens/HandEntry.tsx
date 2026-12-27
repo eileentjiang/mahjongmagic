@@ -8,10 +8,11 @@ import { Draft, useNav, useStore } from '../state/store';
 
 /** A joker added from the Flowers tab is set aside as a flower; from Honors it plays in a set. */
 const FLOWER_JOKER = 'jk:flower';
+// Malaysian Style: the joker sits at the end of every suit tab, so 2 2 + joker is entered right where the 2s are.
 const tabsFor = (malay: boolean): [string, TileId[]][] => [
-  ['Dots', [1, 2, 3, 4, 5, 6, 7, 8, 9].map((n) => 'p' + n)],
-  ['Bamboo', [1, 2, 3, 4, 5, 6, 7, 8, 9].map((n) => 's' + n)],
-  ['Chars', [1, 2, 3, 4, 5, 6, 7, 8, 9].map((n) => 'm' + n)],
+  ['Dots', [...[1, 2, 3, 4, 5, 6, 7, 8, 9].map((n) => 'p' + n), ...(malay ? [JOKER] : [])]],
+  ['Bamboo', [...[1, 2, 3, 4, 5, 6, 7, 8, 9].map((n) => 's' + n), ...(malay ? [JOKER] : [])]],
+  ['Chars', [...[1, 2, 3, 4, 5, 6, 7, 8, 9].map((n) => 'm' + n), ...(malay ? [JOKER] : [])]],
   ['Honors', ['we', 'ws', 'ww', 'wn', 'dr', 'dg', 'dw', ...(malay ? [JOKER] : [])]],
   ['Flowers', [...ALL_FLOWERS, ...(malay ? [...ANIMALS, FLOWER_JOKER] : [])]],
 ];
@@ -74,7 +75,7 @@ export function HandEntry() {
             </div>
           )}
           {kongHint && <p style={{ margin: 0, fontSize: 14, fontWeight: 600, lineHeight: 1.4 }}>{kongHint}</p>}
-          <p className="muted" style={{ margin: 0, fontSize: 13, lineHeight: 1.4 }}>Add the winning tile last. Tap a tile above to remove it. A hand is 14 tiles; each kong adds one more (add all four tiles), plus any flowers.{malay ? ' Jokers: add from Honors when one plays in a set, or from Flowers when it’s set aside as a flower.' : ''}</p>
+          <p className="muted" style={{ margin: 0, fontSize: 13, lineHeight: 1.4 }}>Add the winning tile last. Tap a tile above to remove it. A hand is 14 tiles; each kong adds one more (add all four tiles), plus any flowers.{malay ? ' Jokers: tap 飛 “In a set” on any tab when it stands in for a tile (like 2 2 + joker), or 飛 “As flower” on Flowers when it’s set aside.' : ''}</p>
         </section>
 
         <section style={{ display: 'flex', flexDirection: 'column', gap: 10 }}>
@@ -85,7 +86,9 @@ export function HandEntry() {
           <div style={{ display: 'grid', gridTemplateColumns: 'repeat(5, minmax(0, 1fr))', rowGap: 12, justifyItems: 'center', paddingBottom: 4 }}>
             {TABS[tab][1].map((t) => t === FLOWER_JOKER
               ? <span key={t} style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 2 }}><Tile t={JOKER} size={0.85} onClick={() => add(t)} label="Add a joker set aside as a flower" /><span style={{ fontSize: 11, fontWeight: 600 }}>As flower</span></span>
-              : <Tile key={t} t={t} size={0.85} onClick={() => add(t)} label={`Add ${tileName(t)}${isJoker(t) ? ' to a set' : ''}`} />)}
+              : isJoker(t)
+                ? <span key={t} style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 2 }}><Tile t={t} size={0.85} onClick={() => add(t)} label="Add a joker that stands in a set" /><span style={{ fontSize: 11, fontWeight: 600 }}>In a set</span></span>
+                : <Tile key={t} t={t} size={0.85} onClick={() => add(t)} label={`Add ${tileName(t)}`} />)}
           </div>
         </section>
       </div>
