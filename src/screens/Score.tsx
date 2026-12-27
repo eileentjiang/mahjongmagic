@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { money } from '../engine/rules';
-import { scoreHand } from '../engine/score';
+import { scoreHand, totalPoints } from '../engine/score';
+import { MALAY_FULL_POINTS } from '../engine/rules';
 import { winPayout } from '../engine/payout';
 import { seatWindOf } from '../engine/session';
 import { tileName, WINDS } from '../engine/tiles';
@@ -22,16 +23,20 @@ export function Score() {
   const result = winner >= 0 ? scoreHand({
     tiles: draft.tiles, flowers: draft.flowers, seatWind: seatWindOf(winner, st.dealer), prevalentWind: WINDS[st.tableWind],
     selfDraw: draft.selfDraw, concealed: draft.concealed, winningTile: draft.tiles[winIndex], winnerIsDealer: winner === st.dealer,
+    extras: draft.extras,
   }, st.rules) : null;
+  const malay = st.rules.base === 'malay';
   const fans = result ? result.fans.filter((f) => !draft.removed.includes(f.name + '|' + f.why)) : [];
-  const points = Math.min(fans.reduce((a, f) => a + f.points, 0), st.rules.pointCap || Infinity);
+  const points = totalPoints(fans, st.rules);
   const edited = draft.removed.length > 0 || override;
   const discarder = draft.selfDraw ? null : draft.discarder;
   const methodOk = draft.selfDraw || (discarder !== null && discarder !== winner);
   const below = result?.valid && (draft.removed.length ? points < st.rules.minPoints : result.belowMinimum);
   const discarderOnlyPoints = fans.filter((f) => f.discarderOnly).reduce((a, f) => a + f.points, 0);
   const cents = winner >= 0 && methodOk ? winPayout(points, st.rules, winner, discarder, Math.min(discarderOnlyPoints, points)) : null;
-  const canConfirm = !!result?.valid && methodOk && (!below || override) && points > 0;
+  // Malaysian Style: a true chicken hand is a win that pays nothing.
+  const canConfirm = !!result?.valid && methodOk && (!below || override) && (points > 0 || malay);
+  const toggleExtra = (k: string, on: boolean) => set({ extras: on ? [...(draft.extras ?? []), k] : (draft.extras ?? []).filter((x) => x !== k), removed: [] });
   const nextDealer = st.rules.dealerKeepsDealOnWin && winner === st.dealer ? st.dealer : (st.dealer + 1) % 4;
 
   const [saving, setSaving] = useState(false);
@@ -67,6 +72,15 @@ export function Score() {
           </span>
           <Switch on={draft.concealed} label="Concealed hand" onChange={(v) => set({ concealed: v, removed: [] })} />
         </div>
+        {malay && ([['robbedKong', 'Won on a tile added to a pung', 'Another player was turning a pung into a set of 4'], ['lastTile', 'Won with the very last tile', 'The last tile drawn from the wall'], ['kongOnKong', 'Won after two kongs in a row', 'Won on the tile drawn after the second kong']] as const).map(([k, label, sub]) => (
+          <div key={k} className="list-row">
+            <span style={{ display: 'flex', flexDirection: 'column', gap: 2, flexGrow: 1 }}>
+              <span style={{ fontSize: 15, fontWeight: 600 }}>{label}</span>
+              <span className="muted" style={{ fontSize: 13 }}>{sub}</span>
+            </span>
+            <Switch on={(draft.extras ?? []).includes(k)} label={label} onChange={(v) => toggleExtra(k, v)} />
+          </div>
+        ))}
 
         <section style={{ display: 'flex', flexDirection: 'column', gap: 10 }}>
           <div className="row" style={{ justifyContent: 'space-between', alignItems: 'baseline' }}>
@@ -75,7 +89,7 @@ export function Score() {
           </div>
           <div style={{ display: 'grid', gridTemplateColumns: 'repeat(8, minmax(0, 1fr))', rowGap: 10, columnGap: 4, justifyItems: 'center' }}>
             {draft.tiles.map((t, i) => <Tile key={i} t={t} size={0.6} win={i === winIndex} onClick={() => set({ winIndex: i, removed: [] })} label={`${tileName(t)}${i === winIndex ? ', the winning tile' : ', tap to make this the winning tile'}`} />)}
-            {draft.flowers.map((t) => <Tile key={t} t={t} size={0.6} />)}
+            {draft.flowers.map((t, i) => <Tile key={t + i} t={t} size={0.6} label={t === 'jk' ? 'Joker, set aside as a flower' : undefined} />)}
           </div>
           <span className="muted" style={{ fontSize: 12 }}>Outlined: the winning tile. Tap a different tile if another one completed the hand.</span>
         </section>
@@ -94,7 +108,7 @@ export function Score() {
                     <button type="button" aria-expanded={open === i} onClick={() => setOpen(open === i ? -1 : i)} className="row" style={{ flexGrow: 1, gap: 8, minHeight: 48, padding: 0, border: 'none', background: 'none', textAlign: 'left' }}>
                       <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#161A1A" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true" style={{ flexShrink: 0, transition: 'transform 120ms', transform: `rotate(${open === i ? 90 : 0}deg)` }}><path d="M9 6l6 6-6 6" /></svg>
                       <span style={{ flexGrow: 1, fontSize: 15, fontWeight: 500, display: 'inline-flex', alignItems: 'center', gap: 8, flexWrap: 'wrap' }}>{f.name}{f.house && <span className="tag tag-house" style={{ fontSize: 11, height: 20 }}>House rule</span>}</span>
-                      <span className="num" style={{ fontSize: 15, fontWeight: 700 }}>{f.points}</span>
+                      <span className="num" style={{ fontSize: 15, fontWeight: 700 }}>{f.full ? 'Full' : f.points}</span>
                     </button>
                     <button type="button" className="icon-btn" aria-label={`Remove ${f.name}`} style={{ marginLeft: 4, color: 'var(--muted)' }} onClick={() => { set({ removed: [...draft.removed, f.name + '|' + f.why] }); setOpen(-1); }}>
                       <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" /></svg>
@@ -109,7 +123,7 @@ export function Score() {
               <div className="row" style={{ gap: 8, minHeight: 46, borderTop: '1px solid var(--line)', fontSize: 16, fontWeight: 700 }}>
                 <span style={{ flexGrow: 1 }}>Total</span>
                 {edited && <span className="tag" style={{ fontSize: 11 }}>Edited</span>}
-                <span className="num">{points} pts × {money(st.rules.scaleCents)} = {money(points * st.rules.scaleCents)}</span>
+                <span className="num">{malay && points === MALAY_FULL_POINTS ? 'Full · ' : ''}{points} pts × {money(st.rules.scaleCents)} = {money(points * st.rules.scaleCents)}</span>
               </div>
               {below && (
                 <div className="list-row" style={{ borderBottom: 'none' }}>

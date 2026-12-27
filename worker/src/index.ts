@@ -39,8 +39,8 @@ const ALLOWED_ORIGINS = [
 const MAX_IMAGE_BYTES = 5_000_000;
 
 const SUITED = ['m', 'p', 's'].flatMap((s) => [1, 2, 3, 4, 5, 6, 7, 8, 9].map((n) => s + n));
-const TILE_IDS = ['we', 'ws', 'ww', 'wn', 'dr', 'dg', 'dw', ...SUITED] as [string, ...string[]];
-const FLOWER_IDS = ['f1', 'f2', 'f3', 'f4', 'x1', 'x2', 'x3', 'x4'] as [string, ...string[]];
+const TILE_IDS = ['we', 'ws', 'ww', 'wn', 'dr', 'dg', 'dw', 'jk', ...SUITED] as [string, ...string[]];
+const FLOWER_IDS = ['f1', 'f2', 'f3', 'f4', 'x1', 'x2', 'x3', 'x4', 'a1', 'a2', 'a3', 'a4', 'jk'] as [string, ...string[]];
 
 const TILE_GUIDE = `Tile ids:
 - Characters (萬 wan, a number character over 萬): m1-m9. 五 and 伍 both mean 5.
@@ -48,7 +48,8 @@ const TILE_GUIDE = `Tile ids:
 - Bamboo (sticks / 條): s1-s9, counted by the number of sticks. The 1 of bamboo is usually a bird or a single decorated stick.
 - Winds: we 東 East, ws 南 South, ww 西 West, wn 北 North.
 - Dragons: dr 中 red, dg 發 green, dw white (blank, or a blue/black frame).
-- Flowers (plum 梅 1, orchid 蘭 2, chrysanthemum 菊 3, bamboo 竹 4): f1-f4. Seasons (spring 春 1, summer 夏 2, autumn 秋 3, winter 冬 4): x1-x4. They usually carry a small number in a corner.`;
+- Flowers (plum 梅 1, orchid 蘭 2, chrysanthemum 菊 3, bamboo 竹 4): f1-f4. Seasons (spring 春 1, summer 夏 2, autumn 秋 3, winter 冬 4): x1-x4. They usually carry a small number in a corner.
+- Malaysian sets also have animals with no number: a1 cat, a2 mouse, a3 rooster, a4 centipede (treat them as flowers), and jokers jk, a red 飛. A joker inside a set goes in the tiles; a joker set apart with the flowers goes in the flowers. Their white dragon may show a window or vine picture: still dw.`;
 
 // ---------- /recognize
 // Field order matters: models write the answer top to bottom, so this order makes them
@@ -59,7 +60,7 @@ const RecognizeSchema = z.object({
   totalTiles: z.number().int(),
   flowers: z.array(z.object({ tile: z.enum(FLOWER_IDS), sure: z.boolean() })),
   tiles: z.array(z.object({
-    suit: z.enum(['characters', 'dots', 'bamboo', 'wind', 'dragon']),
+    suit: z.enum(['characters', 'dots', 'bamboo', 'wind', 'dragon', 'joker']),
     number: z.number().int().nullable(),
     tile: z.enum(TILE_IDS),
     sure: z.boolean(),
@@ -78,13 +79,13 @@ const CompactSchema = z.object({
 
 const COMPACT_PROMPT = `Photo of a winning mahjong hand (Hong Kong / Chinese style, 144-tile set) to be scored. The photo is cropped to the hand.
 
-Tile ids: characters m1-m9 (number over 萬; 五 and 伍 are 5), dots p1-p9 (count circles), bamboo s1-s9 (count sticks; the 1 is a bird or decorated stalk), winds we ws ww wn (東南西北), dragons dr 中, dg 發, dw white (blank or framed). Flowers f1-f4 (plum, orchid, chrysanthemum, bamboo) and seasons x1-x4 (spring, summer, autumn, winter) show a plant or season picture and a small number 1-4. Tiles may be upside down.
+Tile ids: characters m1-m9 (number over 萬; 五 and 伍 are 5), dots p1-p9 (count circles), bamboo s1-s9 (count sticks; the 1 is a bird or decorated stalk), winds we ws ww wn (東南西北), dragons dr 中, dg 發, dw white (blank or framed). Flowers f1-f4 (plum, orchid, chrysanthemum, bamboo) and seasons x1-x4 (spring, summer, autumn, winter) show a plant or season picture and a small number 1-4. Malaysian sets add animals with no number (a1 cat, a2 mouse, a3 rooster, a4 centipede: list them as flowers) and jokers jk, a red 飛: a joker inside a set goes in tiles, a joker set apart with the flowers goes in flowers. Their white dragon may show a window or vine picture: still dw. Tiles may be upside down.
 
 Work carefully: count the tiles, set flowers aside, then for each tile decide the suit first and the number second (count marks one by one). A hand is 14 tiles plus one per kong, not counting flowers.
 
 Answer:
 - tiles: every non-flower tile, left to right and row by row, separated by spaces, e.g. "m4 m4 p3 p4 p5 s1". If you aren't certain of a tile, add ? and your next-best readings separated by /, e.g. "p5?p3/p6". Never guess silently.
-- flowers: the flower and season tiles, e.g. "x1", or "" if none.
+- flowers: the flower, season and animal tiles (and any joker set aside with them), e.g. "x1 a3", or "" if none.
 - quality: ok, blurry, dark, partial (tiles cut off or covered) or no_tiles. problem: one short friendly sentence when quality isn't ok, else null.`;
 
 /** Anthropic prices per million tokens, for the cost-per-photo figure. */

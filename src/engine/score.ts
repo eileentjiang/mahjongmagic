@@ -1,6 +1,7 @@
 import { detectFans, FanHit, HandContext } from './fans';
 import { RuleSet } from './rules';
 import { ruleApplies } from './customRule';
+import { malayPoints, scoreMalaysian } from './malay';
 import { flowerNumber, isFlower, TileId, Wind, WINDS } from './tiles';
 
 export interface ScoreInput extends HandContext {
@@ -43,7 +44,14 @@ export function flowerFans(flowers: TileId[], seat: Wind, rules: RuleSet): FanHi
   return out;
 }
 
+/** Points a list of scoring patterns is worth under these rules (after the player removes any). */
+export function totalPoints(fans: FanHit[], rules: RuleSet): number {
+  if (rules.base === 'malay') return malayPoints(fans);
+  return Math.min(fans.reduce((a, f) => a + f.points, 0), rules.pointCap || Infinity);
+}
+
 export function scoreHand(input: ScoreInput, rules: RuleSet): ScoreResult {
+  if (rules.base === 'malay') return scoreMalaysian(input, rules);
   const tiles = input.tiles.filter((t) => !isFlower(t));
   const flowers = [...input.flowers, ...input.tiles.filter(isFlower)];
   const empty = { fans: [], points: 0, belowMinimum: false, capped: false };

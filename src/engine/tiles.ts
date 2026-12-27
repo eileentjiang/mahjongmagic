@@ -1,5 +1,6 @@
 // Tile ids: m1-m9 characters, p1-p9 dots, s1-s9 bamboo,
 // we ws ww wn winds, dr dg dw dragons, f1-f4 flowers, x1-x4 seasons.
+// Malaysian sets add a1-a4 animals (unnumbered flowers) and jk jokers (飛).
 
 export type Suit = 'm' | 'p' | 's';
 export type TileId = string;
@@ -16,16 +17,23 @@ export const DRAGON_NAME: Record<string, string> = { dr: 'Red dragon', dg: 'Gree
 export const FLOWER_NAME: Record<string, string> = {
   f1: 'Plum', f2: 'Orchid', f3: 'Chrysanthemum', f4: 'Bamboo',
   x1: 'Spring', x2: 'Summer', x3: 'Autumn', x4: 'Winter',
+  a1: 'Cat', a2: 'Mouse', a3: 'Rooster', a4: 'Centipede',
 };
 export const FLOWER_ZH: Record<string, string> = {
   f1: '梅', f2: '蘭', f3: '菊', f4: '竹', x1: '春', x2: '夏', x3: '秋', x4: '冬',
+  a1: '貓', a2: '鼠', a3: '雞', a4: '蜈',
 };
 
 export const isSuited = (t: TileId) => t[0] === 'm' || t[0] === 'p' || t[0] === 's';
 export const isWind = (t: TileId) => t[0] === 'w';
 export const isDragon = (t: TileId) => t[0] === 'd';
 export const isHonor = (t: TileId) => isWind(t) || isDragon(t);
-export const isFlower = (t: TileId) => t[0] === 'f' || t[0] === 'x';
+export const isFlower = (t: TileId) => t[0] === 'f' || t[0] === 'x' || t[0] === 'a';
+/** Animals: flowers with no number (Malaysian sets). */
+export const isAnimal = (t: TileId) => t[0] === 'a';
+/** The 飛 joker: wild in a set, or set aside as a flower. */
+export const JOKER = 'jk';
+export const isJoker = (t: TileId) => t === JOKER;
 export const suitOf = (t: TileId) => t[0] as Suit;
 export const rank = (t: TileId) => Number(t[1]);
 export const isTerminal = (t: TileId) => isSuited(t) && (rank(t) === 1 || rank(t) === 9);
@@ -38,11 +46,15 @@ export const ALL_TILES: TileId[] = [
   ...WINDS, ...DRAGONS,
 ];
 export const ALL_FLOWERS: TileId[] = ['f1', 'f2', 'f3', 'f4', 'x1', 'x2', 'x3', 'x4'];
+/** Extra tiles in a Malaysian set. */
+export const ANIMALS: TileId[] = ['a1', 'a2', 'a3', 'a4'];
 
 export function tileName(t: TileId): string {
   if (isSuited(t)) return `${rank(t)} ${SUIT_NAME[suitOf(t)]}`;
   if (isWind(t)) return `${WIND_NAME[t as Wind]} wind`;
   if (isDragon(t)) return DRAGON_NAME[t];
+  if (isJoker(t)) return 'Joker (飛)';
+  if (isAnimal(t)) return `${FLOWER_NAME[t]} (animal)`;
   if (isFlower(t)) return `${FLOWER_NAME[t]} (${t[0] === 'f' ? 'flower' : 'season'} ${t[1]})`;
   return t;
 }
@@ -51,7 +63,9 @@ export function tileName(t: TileId): string {
 export function tileOrder(t: TileId): number {
   const i = ALL_TILES.indexOf(t);
   if (i >= 0) return i;
-  return 100 + ALL_FLOWERS.indexOf(t);
+  if (isJoker(t)) return 99;
+  const f = [...ALL_FLOWERS, ...ANIMALS].indexOf(t);
+  return f >= 0 ? 100 + f : 200;
 }
 export const sortTiles = (ts: TileId[]) => [...ts].sort((a, b) => tileOrder(a) - tileOrder(b));
 

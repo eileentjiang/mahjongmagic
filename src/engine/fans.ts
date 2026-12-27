@@ -12,6 +12,8 @@ export interface HandContext {
   concealed: boolean;
   /** The tile that completed the hand. */
   winningTile?: TileId;
+  /** Malaysian Style: how the hand was won, ticked on the score screen (robbedKong, lastTile, kongOnKong). */
+  extras?: string[];
 }
 
 export interface FanHit {
@@ -27,6 +29,8 @@ export interface FanHit {
   house?: boolean;
   /** Custom rule paid only by the discarder (everyone on a self-draw). */
   discarderOnly?: boolean;
+  /** Malaysian Style: a limit pattern that pays Full on its own. */
+  full?: boolean;
 }
 
 // Exclusions: a fan listed here is not scored when the key fan is (MCR App. 1 + non-repeat).

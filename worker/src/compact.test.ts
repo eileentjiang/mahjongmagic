@@ -18,4 +18,10 @@ describe('compact photo answer', () => {
   it('an ok answer with no tiles is a failure', () => {
     expect(() => parseCompact({ quality: 'ok', problem: null, tiles: '', flowers: '' })).toThrow();
   });
+
+  it('reads Malaysian animals and jokers', () => {
+    const r = parseCompact({ quality: 'ok', problem: null, tiles: 'm1 jk m3 p4 p5 p6', flowers: 'a1 a4 jk' });
+    expect(r.tiles.map((t) => t.tile)).toEqual(['m1', 'jk', 'm3', 'p4', 'p5', 'p6']);
+    expect(r.flowers.map((f) => f.tile)).toEqual(['a1', 'a4', 'jk']);
+  });
 });
