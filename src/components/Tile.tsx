@@ -71,7 +71,7 @@ function Face({ t }: { t: TileId }) {
   }
   // Malaysian extras: the 飛 joker, and the animals (flowers with no number).
   if (isJoker(t)) return <span className="zh" style={{ position: 'relative', fontSize: 32, lineHeight: 1, color: R }}>飛</span>;
-  if (isAnimal(t)) return <span aria-hidden="true" style={{ position: 'relative', display: 'block', width: 42, height: 56 }} dangerouslySetInnerHTML={{ __html: ANIMAL_ART[t].replace('width="48" height="64"', 'width="42" height="56"') }} />;
+  if (isAnimal(t)) return <span aria-hidden="true" style={{ position: 'relative', display: 'block', width: 54, height: 72 }} dangerouslySetInnerHTML={{ __html: ANIMAL_ART[t].replace('width="48" height="64"', 'width="54" height="72"') }} />;
   if (isFlower(t)) {
     const col = t[0] === 'f' ? R : G;
     return (
