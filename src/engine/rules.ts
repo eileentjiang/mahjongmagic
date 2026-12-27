@@ -87,7 +87,7 @@ export const MALAYSIAN: RuleSet = {
   dealerKeepsDealOnDraw: false,
   ownSeatFlowersOnly: true,
   fullFlowerSetBonus: 3,
-  kongsPaidOnSpot: false,
+  kongsPaidOnSpot: true,
   meldedKongPoints: 2,
   concealedKongPoints: 4,
   noSelfDrawnFan: false,
